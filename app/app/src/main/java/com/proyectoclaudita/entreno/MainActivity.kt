@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.proyectoclaudita.entreno.ui.home.HomeScreen
+import com.proyectoclaudita.entreno.ui.EntrenoRoot
 import com.proyectoclaudita.entreno.ui.theme.EntrenoTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             EntrenoTheme {
-                HomeScreen()
+                EntrenoRoot()
             }
         }
     }

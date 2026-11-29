@@ -9,6 +9,7 @@ import javax.inject.Singleton
 
 @Singleton
 class RoutineRepository @Inject constructor(private val dao: RoutineDao) {
+    fun routines(): Flow<List<RoutineEntity>> = dao.observeRoutines()
     fun routineForDay(dayOfWeek: Int): Flow<RoutineEntity?> = dao.observeRoutineForDay(dayOfWeek)
     fun exercisesOf(routineId: Long): Flow<List<RoutineExerciseRow>> = dao.observeRoutineExercises(routineId)
 }
