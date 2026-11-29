@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.proyectoclaudita.entreno.data.db.RoutineEntity
 import com.proyectoclaudita.entreno.data.db.RoutineExerciseRow
+import com.proyectoclaudita.entreno.data.db.SessionDao
+import com.proyectoclaudita.entreno.data.db.SetLogEntity
 import com.proyectoclaudita.entreno.data.repository.RoutineRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,34 +34,43 @@ data class HomeUiState(
     val isToday: Boolean get() = selectedDay == today
 }
 
+private data class DaySelection(val day: Int, val routine: RoutineEntity?, val exercises: List<RoutineExerciseRow>)
+
 /** Inicio: rutina del día (RF-04) y opción de elegir otra (RF-04a). */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class HomeViewModel @Inject constructor(repo: RoutineRepository) : ViewModel() {
+class HomeViewModel @Inject constructor(
+    repo: RoutineRepository,
+    private val sessionDao: SessionDao,
+) : ViewModel() {
 
     private val today = LocalDate.now().dayOfWeek.value
     private val selectedDay = MutableStateFlow(today)
 
-    private val selectedRoutine = selectedDay.flatMapLatest { day ->
+    /** Día, rutina y ejercicios juntos, para que la pantalla nunca mezcle un día con la rutina de otro. */
+    private val selection = selectedDay.flatMapLatest { day ->
         repo.routineForDay(day).flatMapLatest { routine ->
-            if (routine == null) flowOf<Pair<RoutineEntity?, List<RoutineExerciseRow>>>(null to emptyList())
-            else repo.exercisesOf(routine.id).map { routine to it }
+            if (routine == null) flowOf(DaySelection(day, null, emptyList()))
+            else repo.exercisesOf(routine.id).map { DaySelection(day, routine, it) }
         }
     }
 
     val state: StateFlow<HomeUiState> =
-        combine(repo.routines(), selectedDay, selectedRoutine) { routines, day, (routine, exercises) ->
+        combine(repo.routines(), selection) { routines, sel ->
             HomeUiState(
                 loading = false,
                 today = today,
-                selectedDay = day,
+                selectedDay = sel.day,
                 routines = routines,
-                routine = routine,
-                exercises = exercises,
+                routine = sel.routine,
+                exercises = sel.exercises,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState(today = today, selectedDay = today))
 
     fun selectDay(day: Int) {
-        selectedDay.value = day
+        selectedDay.value = day.coerceIn(1, 7)
     }
+
+    /** Pesos de la última vez, para desplegar en la lista de ejercicios. */
+    suspend fun lastSets(exerciseId: Long): List<SetLogEntity> = sessionDao.lastSetsForExercise(exerciseId)
 }

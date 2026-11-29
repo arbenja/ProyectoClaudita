@@ -64,6 +64,22 @@ interface SessionDao {
     )
     suspend fun doneSetsFor(exerciseId: Long, variantId: Long?): List<SetLogEntity>
 
+    /** Series DONE de la última sesión terminada en que se hizo el ejercicio (cualquier variante). */
+    @Query(
+        """
+        SELECT s.* FROM set_log s
+        WHERE s.status = 'DONE' AND s.sessionExerciseId = (
+            SELECT se.id FROM session_exercise se
+            JOIN workout_session ws ON ws.id = se.sessionId
+            WHERE se.exerciseId = :exerciseId AND ws.status = 'DONE'
+              AND EXISTS (SELECT 1 FROM set_log x WHERE x.sessionExerciseId = se.id AND x.status = 'DONE')
+            ORDER BY ws.finishedAt DESC LIMIT 1
+        )
+        ORDER BY s.setNumber
+        """
+    )
+    suspend fun lastSetsForExercise(exerciseId: Long): List<SetLogEntity>
+
     @Query(
         """
         SELECT ws.id AS sessionId, ws.startedAt AS startedAt, ws.finishedAt AS finishedAt,

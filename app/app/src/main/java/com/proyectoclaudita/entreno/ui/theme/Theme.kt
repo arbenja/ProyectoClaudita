@@ -1,13 +1,12 @@
 package com.proyectoclaudita.entreno.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 
 private val EntrenoColors = darkColorScheme(
     primary = Lavender,
@@ -16,6 +15,8 @@ private val EntrenoColors = darkColorScheme(
     onPrimaryContainer = Lavender,
     secondary = Lavender,
     onSecondary = Night,
+    secondaryContainer = Violet,
+    onSecondaryContainer = Mist,
     background = Night,
     onBackground = Mist,
     surface = Plum,
@@ -28,16 +29,14 @@ private val EntrenoColors = darkColorScheme(
     error = Color(0xFFFF8A80),
 )
 
-private val EntrenoTypography = Typography(
-    displayLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 64.sp, lineHeight = 72.sp),
-    headlineMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 34.sp),
-    titleLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp),
-    bodyLarge = TextStyle(fontSize = 17.sp, lineHeight = 24.sp),
-    labelLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
+private val EntrenoShapes = Shapes(
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(24.dp),
 )
 
 /** La app es siempre oscura (RNF-02). */
 @Composable
 fun EntrenoTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = EntrenoColors, typography = EntrenoTypography, content = content)
+    MaterialTheme(colorScheme = EntrenoColors, typography = EntrenoTypography, shapes = EntrenoShapes, content = content)
 }

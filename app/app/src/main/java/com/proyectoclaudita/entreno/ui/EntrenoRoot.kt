@@ -24,6 +24,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.proyectoclaudita.entreno.ui.home.HomeScreen
+import com.proyectoclaudita.entreno.ui.theme.Lavender
+import com.proyectoclaudita.entreno.ui.theme.Night
 import com.proyectoclaudita.entreno.ui.profile.ProfileScreen
 import com.proyectoclaudita.entreno.ui.session.SessionScreen
 import com.proyectoclaudita.entreno.ui.summary.SummaryScreen
@@ -47,7 +49,7 @@ fun EntrenoRoot() {
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBar) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                NavigationBar(containerColor = Lavender) {
                     tabs.forEach { tab ->
                         NavigationBarItem(
                             selected = route == tab.route,
@@ -61,9 +63,11 @@ fun EntrenoRoot() {
                             icon = { Icon(tab.icon, contentDescription = null) },
                             label = { Text(tab.label) },
                             colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = Night,
+                                selectedIconColor = Lavender,
+                                selectedTextColor = Night,
+                                unselectedIconColor = Night.copy(alpha = 0.6f),
+                                unselectedTextColor = Night.copy(alpha = 0.6f),
                             ),
                         )
                     }
